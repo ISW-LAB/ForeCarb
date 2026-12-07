@@ -1,7 +1,20 @@
 # FORECAST-SW v1.1 build verification
 
 Build and artifact verification: 2026-09-07 (Asia/Seoul), v1.0 build
-Test suite re-verified: 2026-11-17 (Asia/Seoul), Python 3.12.14, v1.1 source
+Test suite re-verified: 2026-12-07 (Asia/Seoul), Python 3.10.9, Windows 11,
+v1.1 source snapshot `manuscript-20261207`.
+
+The 81-test suite passed. `python reproduce_examples.py --out <directory>`
+reproduced all four bundled sites (Profiles 1–3 and the survival-adjusted Profile 1).
+The checked-in Profile 1 XLSX was regenerated with the clarified audit label;
+all numeric cells match the previous report. The equation library SHA-256 remains
+`3a59adaa780d8f7e03c1400e18f45433edb5afb8968b79c746129b30c6a9e2d7`.
+
+Validation used PyQt5 5.15.11, NumPy 2.2.6, Matplotlib 3.10.9 and openpyxl 3.1.5.
+Qt ran off screen with the GPU renderer mocked by the existing tests.
+For the local virtual environment in a non-ASCII Windows directory,
+`QT_QPA_PLATFORM_PLUGIN_PATH` was set explicitly to PyQt5's `Qt5/plugins/platforms`
+directory. This is a validation-environment setting; calculation code is unchanged.
 
 The executable and installer checks below describe the v1.0 build; they have
 not been repeated for v1.1. Rebuild the executables and the installer from the
@@ -10,7 +23,8 @@ exact source commit cited in the revised manuscript and replace the checksums be
 The v1.1 source suite also checks the category and whole-site annotations for records held at the upper fitted limit.
 Figure 5 (3D stands of Profile 1) was rendered from the application with
 PyVista off screen. Figure 6 contains values read from the regenerated
-workbooks of Profiles 1–3. The source is tagged `v1.1`; no v1.1 binaries were built.
+workbooks of Profiles 1–3. The November source is tagged `v1.1`; the final manuscript source uses
+`manuscript-20261207`. No binaries were built for either source snapshot.
 
 ## Environment (historical v1.0 build)
 
@@ -20,7 +34,7 @@ workbooks of Profiles 1–3. The source is tagged `v1.1`; no v1.1 binaries were 
 - Inno Setup 6.7.3
 - Release dependencies from `requirements.txt`
 
-## Checks performed
+## Checks performed (source suite current; binary checks historical)
 
 1. `python -m unittest discover -s tests -v`: 81 tests passed, including the
    English coverage of both UIs (the assessment app and the Equation Library

@@ -1,6 +1,7 @@
+# Manuscript snapshot: 2026-12-07, tag manuscript-20261207; historical release date retained.
 cff-version: 1.2.0
-message: "If you use FORECAST-SW in research, please cite the accompanying SoftwareX article and this software release."
-title: "FORECAST-SW: Forest Carbon Estimation and Scenario Analysis Software for Restoration Sites"
+message: "If you use ForeCarb in research, please cite the accompanying SoftwareX article and this software release."
+title: "ForeCarb: Integrating allometric-equation management, carbon-stock assessment, and growth-scenario analysis for early-stage forest restoration"
 type: software
 version: 1.1
 date-released: 2026-11-17
@@ -22,8 +23,8 @@ authors:
     given-names: Jin-On
   - family-names: Park
     given-names: Ki-Hyung
-repository-code: "https://github.com/ISW-LAB/-SEJONG-SW"
-url: "https://github.com/ISW-LAB/-SEJONG-SW"
+repository-code: "https://github.com/ISW-LAB/ForeCarb"
+url: "https://github.com/ISW-LAB/ForeCarb"
 license: MIT
 keywords:
   - forest carbon

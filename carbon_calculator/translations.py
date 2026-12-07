@@ -782,10 +782,10 @@ EN.update({
         "{tn:,} trees × {tu:g} m² + {sn:,} shrubs × {su:g} m² = {req:,.2f} m² required "
         "(site {site:,.2f} m²)",
     "식 ID = 컬렉션(T 교목·S 관목·D 국내·I 국외) + 라이브러리 순번. "
-    "상한 도달 첫 연차 = 설명변수 추정값이 적합범위 상한에 처음 닿아 고정되는 해(그 뒤로는 생장하지 않음).":
+    "상한 제한 시작 연차 = 제한 전 설명변수가 적합범위 상한을 처음 초과하여 제한이 적용되는 해(상한과 같은 해는 제외).":
         "Equation ID = collection (T tree, S shrub, D domestic, I international) + position in the "
-        "library. First year at upper limit = first year in which the projected predictor is held "
-        "at the upper fitted limit (no growth afterwards).",
+        "library. First year growth is capped = first year in which the unconstrained predictor exceeds "
+        "the upper fitted limit; equality alone does not activate the cap.",
     "계산에 적용된 입력 행": "Inventory records used in the calculation",
     "계산에 적용된 입력 행이 없습니다.": "No inventory record was used in the calculation.",
     "계산에서 제외된 입력 행": "Inventory records excluded from the calculation",
@@ -802,8 +802,8 @@ EN.update({
     "적합범위": "Fitted range",
     "연간 직경 생장량(cm/yr, 1~10/11~20/21~30년)":
         "Annual diameter increment (cm/yr; years 1–10 / 11–20 / 21–30)",
-    "상한 도달 첫 연차":
-        "First year at upper limit",
+    "상한 제한 시작 연차":
+        "First year growth is capped",
     "30년 설명변수 값": "Predictor at year 30",
     "30년 탄소저장량(kgC)": "Carbon stock at year 30 (kg C)",
     "30년 추정 상태": "Status at year 30",

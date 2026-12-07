@@ -265,7 +265,7 @@ class ReportTests(unittest.TestCase):
                                          tr("적합범위_점검"), tr("그래프")])
         details = table_rows(wb[tr("계산근거")], tr("구분"), tr("식 ID"))
         self.assertEqual([row[tr("식 ID")] for row in details], ["T01", "T04", "T07", "S02", "S10"])
-        self.assertEqual([row[tr("상한 도달 첫 연차")] for row in details],
+        self.assertEqual([row[tr("상한 제한 시작 연차")] for row in details],
                          ["30", tr("없음 (30년까지 상한 아래)"), tr("없음 (30년까지 상한 아래)"), "4", "9"])
         self.assertEqual({row[tr("계수 변경")] for row in details}, {tr("없음")})
         self.assertEqual([row[tr("식 입력 배율 q")] for row in details], [1, 1, 1, 10, 10])
@@ -320,7 +320,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(details[1][tr("계수 변경")], tr("없음"))
         self.assertIn("1.02^t", details[1][tr("연간 직경 생장량(cm/yr, 1~10/11~20/21~30년)")])
         self.assertEqual(details[1][tr("컬렉션")], tr("국내"))
-        self.assertEqual(details[2][tr("상한 도달 첫 연차")], tr("점검 불가 (범위 미제공)"))
+        self.assertEqual(details[2][tr("상한 제한 시작 연차")], tr("점검 불가 (범위 미제공)"))
         self.assertEqual(details[2][tr("적합범위")], tr("미제공"))
 
         excluded = table_rows(ws, tr("구분"), tr("수종"))

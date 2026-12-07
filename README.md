@@ -6,7 +6,7 @@
 
 ForeCarb is an open-source Windows desktop application for assessing live biomass carbon stocks in mixed tree and shrub inventories at forest restoration sites. It combines allometric-equation management, unit-consistent calculation, cross-site comparison, deterministic growth scenarios over a **30-year horizon**, 3D visualization, and XLSX reporting.
 
-This README describes ForeCarb v1.1 and follows the accompanying manuscript. Figures 1–6 and Tables 1–4 match the revised manuscript; installation, build, and repository guidance is provided below.
+This README describes ForeCarb v1.1, finalized with the manuscript on **7 December 2026**. The dated source snapshot is [`manuscript-20261207`](https://github.com/ISW-LAB/ForeCarb/tree/manuscript-20261207); the original `v1.1` tag is retained. Figures 1–6 reproduce the manuscript figures. The README separates equations and parameter sources into two tables, so its four table numbers differ from the manuscript’s three tables.
 
 **Main contributions**
 
@@ -20,7 +20,7 @@ This README describes ForeCarb v1.1 and follows the accompanying manuscript. Fig
 | Nr | Description | Value |
 |:---:|---|---|
 | C1 | Current code version | v1.1 |
-| C2 | Permanent link to code/repository used for this code version | https://github.com/ISW-LAB/ForeCarb/tree/v1.1 (equation library: [`species_data.json`](species_data.json)) |
+| C2 | Permanent link to code/repository used for this code version | https://github.com/ISW-LAB/ForeCarb/tree/manuscript-20261207 (equation library: [`species_data.json`](species_data.json)) |
 | C3 | Permanent link to Reproducible Capsule | Not applicable |
 | C4 | Legal Code License | [MIT](LICENSE); [KOGL Type 1](DATA_LICENSE.md) for `species_data.json` |
 | C5 | Code versioning system used | Git |
@@ -61,7 +61,11 @@ Python + PyQt5 for Microsoft Windows 10/11. NumPy (computation), Matplotlib (2D 
 
 ## 2. Equation library
 
-The 22 core records were assembled from our earlier studies [[12](#ref-12), [25](#ref-25)–[28](#ref-28)] and are not models newly fitted for this study. They are based on destructive biomass sampling in the Republic of Korea: the shrub records derive from the whole-plant excavation of nursery-grown shrubs [[12](#ref-12), [25](#ref-25)–[27](#ref-27)], and the tree records derive from the sampling of young trees at nurseries and restoration sites, as documented for *Pinus densiflora* at quarry restoration sites [[28](#ref-28)]; for the tree records T02–T07, the source data also include national biomass data for major tree species (source 7 in Table 2). In the source studies, the response variable is the dry weight of the whole individual; each core equation therefore estimates total biomass rather than separate aboveground and belowground components. Tables 1 and 2 list all 22 records; the [provenance ledger](docs/core_equation_provenance.tsv) lists 24 distinct equations, including all three T01 site variants. The diameter increments represent interval averages of the species-specific diameter growth observed in earlier projects of the National Institute of Forest Science (NIFoS); they serve as editable scenario inputs, and the available raw data do not permit an independent reconstruction of all 66 increments.
+All 22 core records follow the same whole-plant measurement framework across tree and shrub species: destructive sampling includes aboveground tissues (leaves and twigs, branches, and stems) and roots; their dry masses are summed to obtain total individual biomass. Species-specific relationships use this whole-plant response with tree DBH or shrub RCD as the predictor. The records were assembled from earlier nursery and restoration-site studies [[11](#ref-11), [12](#ref-12), [25](#ref-25)–[28](#ref-28)], rather than newly fitted for this software paper. T02–T07 also include national biomass data.
+
+In the core workflow, `Y` denotes whole-plant dry biomass (kg). CF is applied once to obtain carbon stock; no additional root-to-shoot expansion is used. Published regressions whose outputs are already carbon stocks must be distinguished from biomass equations. The 55 compiled literature records retain their source-specific component coverage. Comparisons require compatible components and site-area definitions.
+
+Tables 1 and 2 list the core equations and parameters. The [provenance ledger](docs/core_equation_provenance.tsv) covers 24 equations, including the three T01 site variants, and distinguishes the authors’ whole-plant scope clarification from the evidence available in the source compilation. Diameter increments are editable interval-average scenario inputs based on earlier NIFoS projects; the available raw data do not permit independent reconstruction of all 66 values.
 
 The entry dialog initially displays the first item, or the first matching item after filtering. This is not a scientific recommendation: the user must select the appropriate named equation ID. Coefficient/CF overrides are available for core tree/shrub records only.
 
@@ -106,7 +110,7 @@ All 77 records are selectable in the site-assessment screen. Each record is file
 | S14 | *Ligustrum obtusifolium* | `Y = 0.00019·(10X)^2.75` | RCD | 0.4–3.5 |
 | S15 | *Cornus alba* | `Y = 0.00027·(10X)^2.52` | RCD | 0.7–5.2 |
 
-<sub>`X`: DBH or RCD (cm); `Y`: total individual biomass (kg).</sub>
+<sub>`X`: DBH or RCD (cm); `Y`: whole-plant dry biomass, including aboveground tissues and roots (kg).</sub>
 
 #### Table 2. Inputs and sources of the 22 core records
 
@@ -188,7 +192,7 @@ v_i(t) = 1 if D_min,i ≤ D_i(t) ≤ D_max,i, else 0                       … E
 - `q_i` belongs to the equation record, so overrides (`a_i`, `b_i`, `CF_i`) never change it.
 - Eq. (3): total stock is **independent of site area**; density varies **inversely** with it.
 - Eq. (2): `α_tree` and `α_shrub` are user settings (**Settings → Planting-area safeguard**; kept for later sessions and written to the report). The defaults correspond to a spacing of 1 m × 1 m and 0.5 m × 0.5 m. They only decide whether the calculation proceeds and never enter the biomass or carbon calculation.
-- Growth stops at the upper fitted limit: `D_i(t) = min(D_i(t−1) + g_i, D_max,i)`, so every estimate is evaluated within the fitted range. The year-based plots show the resulting trajectories. Eq. (5) flags the records held at that limit in the XLSX report, which records the first year each record reaches its upper limit (`Calculation_details`) and the stock and share held at the limit for every year (`Fitted_range_audit`). Records whose source publishes no fitted range grow for the whole period and are reported as not auditable.
+- Growth stops at the upper fitted limit: `D_i(t) = min(D_i(t−1) + g_i, D_max,i)`, so every estimate is evaluated within the fitted range. The year-based plots show the resulting trajectories. Eq. (5) flags the records held at that limit in the XLSX report, which records the first year the unconstrained predictor would exceed its upper limit (`Calculation_details`) and the stock and share held at the limit for every year (`Fitted_range_audit`). Records whose source publishes no fitted range grow for the whole period and are reported as not auditable.
 - Domestic/international records use `Y_i = f_i(X_i, H_i)` via an AST allowlist (no Python `eval`). Storing no carbon fraction or increments, they apply a fixed **CF₀ = 0.5** and use an assumed 2% annual increase of the first predictor for exploratory scenarios. This is not a measured species-specific growth rate; see [GROWTH_ASSUMPTIONS.md](GROWTH_ASSUMPTIONS.md).
 
 #### Survival-adjusted results (optional)
@@ -287,7 +291,7 @@ The scenario illustrates how prescribed diameter increments translate into chang
 | 15 | 763.85 | 33.87 | **797.72** | 4.2 % |
 | 30 | 3,029.89 | 33.87 | **3,063.76** | 39.5 % |
 
-**Growth stops at the upper fitted limits.** Initial-diameter validation applies only to year 0, so projected diameters would eventually leave the fitted ranges. ForeCarb therefore holds each diameter at the upper fitted limit of its equation. In Profile 1, three records reach these limits: *Rhododendron yedoense* f. *poukhanense* (S02) in year 4 (2.2 cm), *Weigela subsessilis* (S10) in year 9 (3.9 cm), and *Pinus densiflora* (T01) in year 30 (15 cm), and their stocks remain constant thereafter. In Profile 2, the limits are reached by S10 in year 9 and by T01 in year 28, and in Profile 3, by S02 in year 2 and by S10 in year 7; the annual audit in the XLSX report records them and their share of the stock. Its size, and what it means for long-horizon totals, is discussed under [Limitations and future improvements](#limitations-and-future-improvements). The 3D views are software-defined scenario geometry, not measured plant architecture.
+**Growth stops at the upper fitted limits.** Initial-diameter validation applies only to year 0, so projected diameters would eventually leave the fitted ranges. ForeCarb therefore holds each diameter at the upper fitted limit of its equation. In Profile 1, the upper growth limit first constrains three records: *Rhododendron yedoense* f. *poukhanense* (S02) in year 4 (2.2 cm), *Weigela subsessilis* (S10) in year 9 (3.9 cm), and *Pinus densiflora* (T01) in year 30 (15 cm), and their stocks remain constant thereafter. For S10, the unconstrained diameter equals 3.9 cm in year 8 and first exceeds it in year 9; the audit records the latter year, when the cap is first applied. In Profile 2, the limit first constrains S10 in year 9 and by T01 in year 28, and in Profile 3, by S02 in year 2 and by S10 in year 7; the annual audit in the XLSX report records them and their share of the stock. Its size, and what it means for long-horizon totals, is discussed under [Limitations and future improvements](#limitations-and-future-improvements). The 3D views are software-defined scenario geometry, not measured plant architecture.
 
 ### 4.5 Two-level record validation and planting-area safeguard
 
@@ -318,7 +322,7 @@ Values outside the fitted ranges were rejected and values at the limits accepted
 
 **(a)** tree, shrub and total stocks per profile and year · **(b)** species-level stocks and shares. Additional worksheets hold site-comparison results and associated figures.
 
-Two further worksheets document how each value was obtained. **`Calculation_details`** lists, for every accepted inventory record, the equation ID, collection, library key, equation applied, predictor and input value, predictor scaling `q`, secondary input, biomass per individual, `CF`, count, carbon stock, any user change to `a`, `b` or `CF` (library value → value used), the fitted range, the growth setting, the first year at the upper fitted limit and the status at year 30; records excluded from the calculation are listed with the reason, and the header gives the software version, the content fingerprint (SHA-256) of the equation library, the site and the planting areas used by the safeguard. **`Fitted_range_audit`** gives, for every year, the totals, the stock of the records held at the upper fitted limit, its share, and the flag `v_i(t)` of each record.
+Two further worksheets document how each value was obtained. **`Calculation_details`** lists, for every accepted inventory record, the equation ID, collection, library key, equation applied, predictor and input value, predictor scaling `q`, secondary input, biomass per individual, `CF`, count, carbon stock, any user change to `a`, `b` or `CF` (library value → value used), the fitted range, the growth setting, the first year the upper growth limit is applied and the status at year 30; records excluded from the calculation are listed with the reason, and the header gives the software version, the content fingerprint (SHA-256) of the equation library, the site and the planting areas used by the safeguard. **`Fitted_range_audit`** gives, for every year, the totals, the stock of the records held at the upper fitted limit, its share, and the flag `v_i(t)` of each record.
 
 ---
 
