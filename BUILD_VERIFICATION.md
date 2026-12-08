@@ -3,8 +3,8 @@
 Build and artifact verification: 2026-12-08 (Asia/Seoul), v1.1 build from the
 source of the tag `manuscript-20261207`.
 Test suite re-verified: 2026-12-07 (Asia/Seoul), Python 3.10.9, Windows 11,
-v1.1 source snapshot `manuscript-20261207`; run again on 2026-12-08 with
-Python 3.11.16 in the build environment.
+v1.1 source; run again on 2026-12-08 with Python 3.11.16 in the build
+environment.
 
 The 81-test suite passed. `python reproduce_examples.py --out <directory>`
 reproduced all four bundled sites (Profiles 1–3 and the survival-adjusted Profile 1).
@@ -30,8 +30,7 @@ installer and replace the checksums below before distributing binaries.
 The v1.1 source suite also checks the category and whole-site annotations for records held at the upper fitted limit.
 Figure 5 (3D stands of Profile 1) was rendered from the application with
 PyVista off screen. Figure 6 contains values read from the regenerated
-workbooks of Profiles 1–3. The November source is tagged `v1.1`; the final manuscript source uses
-`manuscript-20261207`. Binaries were built for `manuscript-20261207` only.
+workbooks of Profiles 1–3.
 
 ## Environment (v1.1 build)
 
