@@ -6,37 +6,35 @@
 
 ForeCarb is an open-source Windows desktop application for assessing live biomass carbon stocks in mixed tree and shrub inventories at forest restoration sites. It combines allometric-equation management, unit-consistent calculation, cross-site comparison, deterministic growth scenarios over a **30-year horizon**, 3D visualization, and XLSX reporting.
 
-This README describes ForeCarb v1.1, finalized with the manuscript on **7 December 2026**. The dated source snapshot is [`manuscript-20261207`](https://github.com/ISW-LAB/ForeCarb/tree/manuscript-20261207); the original `v1.1` tag is retained. Figures 1–6 reproduce the manuscript figures. The README separates equations and parameter sources into two tables, so its four table numbers differ from the manuscript’s three tables.
+**Install and use:** [1. Install and run](#1-install-and-run) · [2. Workflow](#2-architecture-and-workflow) · [3. Input data](#3-load-and-save-input-data) · [4. Reproduce the examples](#4-reproduce-the-manuscript-examples) · [5. Edit & deploy](#5-edit-and-deploy-the-equation-library) · [6. Build](#6-build) · [7. Tests](#7-tests)
 
-**Main contributions**
-
-- **Integrated allometric-equation management:** ForeCarb integrates equation-library management with established allometric methods; administrators update equations without altering calculation procedures.
-- **Equation library:** The library combines 22 core equation records with 55 additional published records.
-- **Site-level carbon-stock estimation:** Validated tree and shrub inventories yield species- and site-level carbon estimates.
-- **Site comparison and growth-scenario analysis:** Site comparisons and 30-year deterministic growth scenarios aid restoration planning.
-
-#### Code metadata
-
-| Nr | Description | Value |
-|:---:|---|---|
-| C1 | Current code version | v1.1 |
-| C2 | Permanent link to code/repository used for this code version | https://github.com/ISW-LAB/ForeCarb/tree/manuscript-20261207 (equation library: [`species_data.json`](species_data.json)) |
-| C3 | Permanent link to Reproducible Capsule | Not applicable |
-| C4 | Legal Code License | [MIT](LICENSE); [KOGL Type 1](DATA_LICENSE.md) for `species_data.json` |
-| C5 | Code versioning system used | Git |
-| C6 | Languages, tools, and services used | Python, PyQt5, NumPy, Matplotlib, openpyxl, Pillow, PyVista/VTK, PyInstaller, Inno Setup |
-| C7 | Compilation requirements, OS & dependencies | Microsoft Windows 10/11 (64-bit); Python ≥ 3.10; `pip install -r requirements.txt`; `python main.py --lang en` |
-| C8 | Developer documentation/manual | [README.en.md](README.en.md) (English); [README.ko.md](README.ko.md) (Korean); runnable example: [`reproduce_examples.py`](reproduce_examples.py) |
-| C9 | Support email | [kc.jeong-isw@cbnu.ac.kr](mailto:kc.jeong-isw@cbnu.ac.kr); [gc.jo-isw@cbnu.ac.kr](mailto:gc.jo-isw@cbnu.ac.kr) |
-
-[1. Architecture](#1-architecture-and-workflow) · [2. Equation library](#2-equation-library) · [3. Calculation](#3-calculation) · [4. Illustrative examples](#4-illustrative-examples) · [Limitations](#limitations-and-future-improvements) · [5. Install](#5-install-and-run) · [6. Edit & deploy](#6-edit-and-deploy-the-equation-library) · [7. Build](#7-build) · [8. Tests](#8-tests) · [9. Layout](#9-repository-layout) · [10. Citation](#10-citation) · [11. License](#11-license)
-
-> [!IMPORTANT]
-> **Scope.** Allometric equations define diameter–biomass relationships; diameter development is prescribed separately through annual increments. Trajectories are therefore **deterministic outcomes under the specified growth assumptions** — not validated predictions. Projected diameters are **held at the upper fitted limit** of the selected equation, so no estimate is an extrapolation; growth beyond the fitted range is not represented. The baseline scenario assumes that all planted individuals survive throughout the projection horizon; optional per-species survival rates produce a separate, survival-adjusted result (Section 3). Planting-area footprints and 3D geometry are software-defined settings, not ecological carrying capacity, appropriate planting density, or measured plant architecture. Confirm that the response variable, biomass component, predictor units, and measurement protocol match the intended assessment context.
+**Background and reference:** [Overview](#overview) · [8. Equation library](#8-equation-library) · [9. Calculation](#9-calculation) · [10. Illustrative examples](#10-illustrative-examples) · [Limitations](#limitations-and-future-improvements) · [11. Layout](#11-repository-layout) · [12. Citation](#12-citation) · [13. License](#13-license)
 
 ---
 
-## 1. Architecture and workflow
+## 1. Install and run
+
+ForeCarb consists of two programs.
+
+| Executable | Role |
+|---|---|
+| `ForeCarb.exe` | **Assessment Application** — site assessment, comparison, scenarios |
+| `ForeCarb-Equation-Library-Manager.exe` | **Equation Library Manager** — equation editing, validation, deployment |
+
+**Installer.** Download the v1.1 installer, `FORECAST-SW_Setup_1.1.exe`, from the [GitHub Release](https://github.com/ISW-LAB/ForeCarb/releases/tag/manuscript-20261207) and run it. The installer bundles both programs and Python, so a separate Python installation is not required. It was built from the source tag `manuscript-20261207`. The installer, the installed executables and the Start-menu entries use the packaging name FORECAST-SW; the application windows are titled ForeCarb.
+
+**From source.** Windows 10/11 (64-bit) with Python ≥ 3.10:
+
+```powershell
+pip install -r requirements.txt
+python main.py              # language-selection dialog
+python main.py --lang en    # English
+python main.py --lang ko    # Korean
+```
+
+---
+
+## 2. Architecture and workflow
 
 Python + PyQt5 for Microsoft Windows 10/11. NumPy (computation), Matplotlib (2D plots), openpyxl (XLSX), PyVista/VTK (optional 3D). Korean and English interfaces use the same computational services; the packaged application runs without a separate Python installation.
 
@@ -59,7 +57,144 @@ Python + PyQt5 for Microsoft Windows 10/11. NumPy (computation), Matplotlib (2D 
 
 ---
 
-## 2. Equation library
+## 3. Load and save input data
+
+Inventories can be entered from an Excel workbook instead of adding species one by one.
+
+| Menu | Action |
+|---|---|
+| **File → Load data** (`Ctrl+O`) | Creates one tab per site in the workbook and calculates immediately |
+| **File → Save data** (`Ctrl+S`) | Writes the inputs of the open sites in the same format (example data if no site is open) |
+| **Load data** button on a site tab | Fills only that tab from the workbook |
+
+| Sheet | Columns |
+|---|---|
+| `지역` (Regions) | site name · width (m) · length (m) · site category · latitude · longitude (optional, decimal degrees) |
+| `수종` (Species) | site name · type (tree/shrub) · species · diameter (cm) · count · initial survival (%) · annual survival (%) · second variable |
+
+Korean or English headers and Korean or scientific species names are accepted; blank survival cells mean 100 %. Rows with unknown species or invalid values are skipped and listed after loading. [`presets/ForeCarb_데이터_예시.xlsx`](presets/ForeCarb_데이터_예시.xlsx) reproduces Profiles 1–3 of Table 3 and adds a survival example. User-edited coefficients (`a, b, CF`) are not stored in the workbook.
+
+---
+
+## 4. Reproduce the manuscript examples
+
+```powershell
+python reproduce_examples.py                 # run Profiles 1–3 and check them
+python reproduce_examples.py --out reports   # also write one XLSX report per site
+python reproduce_examples.py --workbook my_sites.xlsx --no-check
+```
+
+The script loads the example workbook [`presets/ForeCarb_데이터_예시.xlsx`](presets/ForeCarb_데이터_예시.xlsx), runs every site through the application code path without opening the GUI (only the 3D renderer is replaced by a stub), prints the stocks at years 0, 15 and 30 with the fitted-range audit, and compares them with [`presets/expected_profiles.json`](presets/expected_profiles.json). It exits with status 0 when all values agree. The report that ForeCarb writes for Profile 1 is provided as [`presets/example_report_Profile_1.xlsx`](presets/example_report_Profile_1.xlsx). Expected totals for Profile 1 (site 20 m × 20 m, site category *post-fire site, natural restoration*):
+
+| Year | Trees (kg C) | Shrubs (kg C) | Total (kg C) | At upper limit (kg C) | Share |
+|:---:|---:|---:|---:|---:|---:|
+| 0 | 194.15 | 4.74 | **198.89** | 0.00 | 0.0 % |
+| 15 | 763.85 | 33.87 | **797.72** | 33.87 | 4.2 % |
+| 30 | 3,029.89 | 33.87 | **3,063.76** | 1,209.39 | 39.5 % |
+
+### Planting-area sensitivity and cross-site comparison
+
+`python reproduce_safeguard_sensitivity.py --out sensitivity.csv` reproduces the
+sensitivity example of Section 3.5 of the manuscript through the application
+code path. For Profile 1 (65 trees, 65 shrubs), shrub allowances of 0.10, 0.25,
+0.50 and 1.00 m² give required areas of 71.50, 81.25, 97.50 and 130.00 m². All
+pass at 400 m²; the last fails at 100 m². Accepted inventories retain
+198.89 kg C at year 0. The script checks all eight cases, restores session
+settings and never persists preferences. Expected results:
+[docs/safeguard_sensitivity.csv](docs/safeguard_sensitivity.csv).
+
+The defaults are 1.00 m² per tree and 0.25 m² per shrub (1 m and 0.5 m grids).
+They are based on crown widths measured in our young-tree and shrub sampling;
+the tree value also matches FAO's dense spacing. They limit the accepted counts
+and never enter the biomass or carbon calculation.
+
+For cross-site comparisons, use records with matching biomass pools and the same
+area definition, and keep subtotals separate to avoid double counting. The 22
+core equations estimate total (whole-plant) biomass; records in the domestic and
+international collections state their own component. ForeCarb does not enforce
+component compatibility automatically. Controlled examples demonstrate
+computational consistency only; see [the provenance ledger](docs/core_equation_provenance.tsv).
+
+---
+
+## 5. Edit and deploy the equation library
+
+The Manager opens `species_data.json` as editable tables (Figure 2), with validation before saving and an automatic `.bak` backup. It bundles the full core source, so it runs standalone.
+
+Tables are organized by site category — **one tab per category** (post-fire natural, post-fire artificial, quarry artificial), each split into **tree** and **shrub**:
+
+- Each table lists **every species of that growth form** — 59 trees and 18 shrubs — with the coefficient columns (`a, b, CF`, range, growth increments) and the equation columns (equation string, range, variables) merged into one grid. Columns that do not apply to a row are empty and cannot be edited, and a **type** column marks each row as core, domestic or international.
+- Values are edited per category: the same species is adjusted independently on each of the three tabs.
+- Adding or deleting a species applies to all three categories at once, so every species always has exactly one record per category.
+- **Growth factor** inputs sit at the top of each category tab, one per growth tier (tier 1, 2, 3; default `1.0`). The **growth tier** column of the table shows and sets each species' tier for that category; the species' growth increments are multiplied by its tier's factor.
+
+| Method | Description | Python required |
+|---|---|:---:|
+| **Rebuild the executable** | Rebuild `ForeCarb.exe` from the new `species_data.json` | 3.10+ |
+| **Apply the JSON** | Copy `species_data.json` next to the existing `ForeCarb.exe` | No |
+
+> When adding a species, fill in the scientific-name column so English mode displays it.
+
+UI strings follow the same pattern: [`translations_ko_en.json`](translations_ko_en.json) holds every Korean-source → English string used by the interface. Edit the English column and restart — no rebuild required; place the edited file next to a deployed `ForeCarb.exe` to update it the same way.
+
+---
+
+## 6. Build
+
+```powershell
+python build_exe.py                  # onefile (default) · --onedir · --debug
+python build_exe.py --clean-cache    # remove build/ and dist/ first
+python build_exe.py --rebuild-venv   # force-recreate the build venv
+python build_updater.py              # Equation Library Manager (or build_library_manager.bat)
+```
+
+`pyinstaller` need not be installed separately — the scripts create a dedicated venv (`~\.carboncalc_build_venv`); only the first build takes a few minutes. `species_data.json` is bundled automatically.
+
+**Installer (optional):** `build_exe.py --onedir` → `build_updater.py` → compile `installer.iss` with [Inno Setup 6](https://jrsoftware.org/isdl.php) → `installer_output\FORECAST-SW_Setup_1.1.exe`.
+
+---
+
+## 7. Tests
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+22 regression tests reproduce Tables 3–4 and Figures 4–5: library record counts, area-normalized densities (`0.4972 / 0.3978 / 0.3315`), proportional scaling with represented count, diameter boundaries, scenario repeatability and year-zero agreement, shrub mm↔cm equivalence, execution of all 55 compatibility equations, and rejection of unsafe syntax. `tests/test_survival_preset.py` covers survival-adjusted projections (Eq. 6), the data workbook round trip, and the survival worksheet in XLSX exports. The same suite runs in CI on Windows with Python 3.10 and 3.11. `tests/test_fitted_range_audit.py` covers the upper growth limit and the fitted-range audit (Eq. 5), the share held at the upper limits and the years in which the Profile 1 records reach them, the plain year plots, equation IDs, the `Calculation_details` and `Fitted_range_audit` worksheets, the planting-area settings, and the reproduction of the bundled example workbook. Build environment and checksums: [BUILD_VERIFICATION.md](BUILD_VERIFICATION.md).
+
+---
+
+## Overview
+
+Figures 1–6 reproduce the manuscript figures. The README separates equations and parameter sources into two tables, so its four table numbers differ from the manuscript’s three tables.
+
+**Main contributions**
+
+- **Integrated allometric-equation management:** ForeCarb integrates equation-library management with established allometric methods; administrators update equations without altering calculation procedures.
+- **Equation library:** The library combines 22 core equation records with 55 additional published records.
+- **Site-level carbon-stock estimation:** Validated tree and shrub inventories yield species- and site-level carbon estimates.
+- **Site comparison and growth-scenario analysis:** Site comparisons and 30-year deterministic growth scenarios aid restoration planning.
+
+#### Code metadata
+
+| Nr | Description | Value |
+|:---:|---|---|
+| C1 | Current code version | v1.1 |
+| C2 | Permanent link to code/repository used for this code version | https://github.com/ISW-LAB/ForeCarb/tree/manuscript-20261207 (equation library: [`species_data.json`](species_data.json)) |
+| C3 | Permanent link to Reproducible Capsule | Not applicable |
+| C4 | Legal Code License | [MIT](LICENSE); [KOGL Type 1](DATA_LICENSE.md) for `species_data.json` |
+| C5 | Code versioning system used | Git |
+| C6 | Languages, tools, and services used | Python, PyQt5, NumPy, Matplotlib, openpyxl, Pillow, PyVista/VTK, PyInstaller, Inno Setup |
+| C7 | Compilation requirements, OS & dependencies | Microsoft Windows 10/11 (64-bit); Python ≥ 3.10; `pip install -r requirements.txt`; `python main.py --lang en` |
+| C8 | Developer documentation/manual | [README.en.md](README.en.md) (English); [README.ko.md](README.ko.md) (Korean); runnable example: [`reproduce_examples.py`](reproduce_examples.py) |
+| C9 | Support email | [kc.jeong-isw@cbnu.ac.kr](mailto:kc.jeong-isw@cbnu.ac.kr); [gc.jo-isw@cbnu.ac.kr](mailto:gc.jo-isw@cbnu.ac.kr) |
+
+> [!IMPORTANT]
+> **Scope.** Allometric equations define diameter–biomass relationships; diameter development is prescribed separately through annual increments. Trajectories are therefore **deterministic outcomes under the specified growth assumptions** — not validated predictions. Projected diameters are **held at the upper fitted limit** of the selected equation, so no estimate is an extrapolation; growth beyond the fitted range is not represented. The baseline scenario assumes that all planted individuals survive throughout the projection horizon; optional per-species survival rates produce a separate, survival-adjusted result (Section 9). Planting-area footprints and 3D geometry are software-defined settings, not ecological carrying capacity, appropriate planting density, or measured plant architecture. Confirm that the response variable, biomass component, predictor units, and measurement protocol match the intended assessment context.
+
+---
+
+## 8. Equation library
 
 All 22 core records follow the same whole-plant measurement framework across tree and shrub species: destructive sampling includes aboveground tissues (leaves and twigs, branches, and stems) and roots; their dry masses are summed to obtain total individual biomass. Species-specific relationships use this whole-plant response with tree DBH or shrub RCD as the predictor. The records were assembled from earlier nursery and restoration-site studies [[11](#ref-11), [12](#ref-12), [25](#ref-25)–[28](#ref-28)], rather than newly fitted for this software paper. T02–T07 also include national biomass data.
 
@@ -162,7 +297,7 @@ Records from the extension collections contribute to the site totals, the planti
 
 ---
 
-## 3. Calculation
+## 9. Calculation
 
 ```
 B_i(t)    = a_i · [ q_i · D_i(t) ]^b_i
@@ -208,11 +343,11 @@ C_i^S(t) = C_i(t) · S0_i · s_i^t
 
 ---
 
-## 4. Illustrative examples
+## 10. Illustrative examples
 
 These examples illustrate **software behavior under the tested settings**, not agreement with independent field observations.
 
-### 4.1 Equation-library configuration and deployment
+### 10.1 Equation-library configuration and deployment
 
 <p align="center">
   <img width="1059" height="1125" alt="fig2_equation_library" src="https://github.com/user-attachments/assets/fcd2dc99-9dd9-4306-9f7c-27363815fa5d" />
@@ -224,7 +359,7 @@ The manager maintains records from four collections. Figure 2 shows the interfac
 
 **(a)** add a record · **(b)** remove a record · **(c)** modify regression coefficients · **(d)** deploy the validated JSON — by rebuilding the application or applying it to an existing installation.
 
-### 4.2 Integrated assessment of mixed tree and shrub inventories
+### 10.2 Integrated assessment of mixed tree and shrub inventories
 
 <p align="center">
   <img src="figures/paper/fig3_assessment_workflow.png" alt="Integrated assessment workflow for Profile 1" width="100%">
@@ -236,7 +371,7 @@ Profile 1 demonstrates the integrated assessment of three tree and two shrub spe
 
 In the dashboard (Figure 3a), the **year slider** (years 0–30) selects the year to be displayed. The horizontal bars and values at the top give the tree, shrub, and total carbon stocks of that year, the dashed vertical line marks the year on the trajectory plot, and the pie chart gives the species contributions in that year; the light part of each bar shows the stock with all individuals surviving, and the dark part shows the survival-adjusted stock. Because the slider is set to year 0, the values at the top equal the year-0 stocks listed in the result tables below the plots (198.89 kg C in total); when another year is selected, the values at the top change, whereas the result tables continue to list the year-0 stocks calculated from the measured diameters. The entry dialog (Figure 3b) displays the equation ID, the selected equation, its fitted range, and its diameter increments, and the coefficients and CF can be edited for the record. The 3D view (Figure 3c) follows the same slider and is shown for year 0.
 
-### 4.3 Area-aware cross-site comparison
+### 10.3 Area-aware cross-site comparison
 
 Designed to separate variation from **inventory composition** from that introduced by **area normalization**.
 
@@ -275,7 +410,7 @@ Designed to separate variation from **inventory composition** from that introduc
 - **(a) Common area** — holding site area at 400 m² isolates inventory composition: **109.08 → 824.88 kg C** across the three inventories, reflecting differences in species composition, initial diameter, and represented count.
 - **(b) Common inventory** — applying Profile 1 to 400 / 500 / 600 m² isolates site area: total stock **stays 198.89 kg C**, density falls **0.4972 → 0.3978 → 0.3315 kg C m⁻²**.
 
-### 4.4 Deterministic growth scenario visualization
+### 10.4 Deterministic growth scenario visualization
 
 The scenario illustrates how prescribed diameter increments translate into changes in carbon stock. For Profile 1, total stock increases from **198.89 kg C at year 0** to **3,063.76 kg C at year 30** (Figure 5).
 
@@ -293,7 +428,7 @@ The scenario illustrates how prescribed diameter increments translate into chang
 
 **Growth stops at the upper fitted limits.** Initial-diameter validation applies only to year 0, so projected diameters would eventually leave the fitted ranges. ForeCarb therefore holds each diameter at the upper fitted limit of its equation. In Profile 1, the upper growth limit first constrains three records: *Rhododendron yedoense* f. *poukhanense* (S02) in year 4 (2.2 cm), *Weigela subsessilis* (S10) in year 9 (3.9 cm), and *Pinus densiflora* (T01) in year 30 (15 cm), and their stocks remain constant thereafter. For S10, the unconstrained diameter equals 3.9 cm in year 8 and first exceeds it in year 9; the audit records the latter year, when the cap is first applied. In Profile 2, the limit first constrains S10 in year 9 and by T01 in year 28, and in Profile 3, by S02 in year 2 and by S10 in year 7; the annual audit in the XLSX report records them and their share of the stock. Its size, and what it means for long-horizon totals, is discussed under [Limitations and future improvements](#limitations-and-future-improvements). The 3D views are software-defined scenario geometry, not measured plant architecture.
 
-### 4.5 Two-level record validation and planting-area safeguard
+### 10.5 Two-level record validation and planting-area safeguard
 
 #### Table 4. Test cases and outcomes for diameter-range validation and the planting-area safeguard
 
@@ -312,7 +447,7 @@ The scenario illustrates how prescribed diameter increments translate into chang
 Values outside the fitted ranges were rejected and values at the limits accepted; records bypassing the entry check were excluded during calculation; the area safeguard halted calculation only when the requirement **exceeded** the site area.
 
 
-### 4.6 Result reporting
+### 10.6 Result reporting
 
 <p align="center">
   <img src="figures/paper/fig6_xlsx_export.png" alt="Example XLSX output from ForeCarb" width="100%">
@@ -342,105 +477,7 @@ This section follows the Discussion of the manuscript.
 
 ---
 
-## 5. Install and run
-
-| Executable | Role |
-|---|---|
-| `ForeCarb.exe` | **Assessment Application** — site assessment, comparison, scenarios |
-| `ForeCarb-Equation-Library-Manager.exe` | **Equation Library Manager** — equation editing, validation, deployment |
-
-The installer bundles both programs and Python. Revision 1.1 binaries have not yet been rebuilt; the expected installer output is `FORECAST-SW_Setup_1.1.exe`. From source:
-
-```powershell
-pip install -r requirements.txt
-python main.py              # language-selection dialog
-python main.py --lang en    # English
-python main.py --lang ko    # Korean
-```
-
-### Load and save input data
-
-Inventories can be entered from an Excel workbook instead of adding species one by one.
-
-| Menu | Action |
-|---|---|
-| **File → Load data** (`Ctrl+O`) | Creates one tab per site in the workbook and calculates immediately |
-| **File → Save data** (`Ctrl+S`) | Writes the inputs of the open sites in the same format (example data if no site is open) |
-| **Load data** button on a site tab | Fills only that tab from the workbook |
-
-| Sheet | Columns |
-|---|---|
-| `지역` (Regions) | site name · width (m) · length (m) · site category · latitude · longitude (optional, decimal degrees) |
-| `수종` (Species) | site name · type (tree/shrub) · species · diameter (cm) · count · initial survival (%) · annual survival (%) · second variable |
-
-Korean or English headers and Korean or scientific species names are accepted; blank survival cells mean 100 %. Rows with unknown species or invalid values are skipped and listed after loading. [`presets/ForeCarb_데이터_예시.xlsx`](presets/ForeCarb_데이터_예시.xlsx) reproduces Profiles 1–3 of Table 3 and adds a survival example. User-edited coefficients (`a, b, CF`) are not stored in the workbook.
-
-### Reproduce the manuscript examples
-
-```powershell
-python reproduce_examples.py                 # run Profiles 1–3 and check them
-python reproduce_examples.py --out reports   # also write one XLSX report per site
-python reproduce_examples.py --workbook my_sites.xlsx --no-check
-```
-
-The script loads the example workbook [`presets/ForeCarb_데이터_예시.xlsx`](presets/ForeCarb_데이터_예시.xlsx), runs every site through the application code path without opening the GUI (only the 3D renderer is replaced by a stub), prints the stocks at years 0, 15 and 30 with the fitted-range audit, and compares them with [`presets/expected_profiles.json`](presets/expected_profiles.json). It exits with status 0 when all values agree. The report that ForeCarb writes for Profile 1 is provided as [`presets/example_report_Profile_1.xlsx`](presets/example_report_Profile_1.xlsx). Expected totals for Profile 1 (site 20 m × 20 m, site category *post-fire site, natural restoration*):
-
-| Year | Trees (kg C) | Shrubs (kg C) | Total (kg C) | At upper limit (kg C) | Share |
-|:---:|---:|---:|---:|---:|---:|
-| 0 | 194.15 | 4.74 | **198.89** | 0.00 | 0.0 % |
-| 15 | 763.85 | 33.87 | **797.72** | 33.87 | 4.2 % |
-| 30 | 3,029.89 | 33.87 | **3,063.76** | 1,209.39 | 39.5 % |
-
----
-
-## 6. Edit and deploy the equation library
-
-The Manager opens `species_data.json` as editable tables (Figure 2), with validation before saving and an automatic `.bak` backup. It bundles the full core source, so it runs standalone.
-
-Tables are organized by site category — **one tab per category** (post-fire natural, post-fire artificial, quarry artificial), each split into **tree** and **shrub**:
-
-- Each table lists **every species of that growth form** — 59 trees and 18 shrubs — with the coefficient columns (`a, b, CF`, range, growth increments) and the equation columns (equation string, range, variables) merged into one grid. Columns that do not apply to a row are empty and cannot be edited, and a **type** column marks each row as core, domestic or international.
-- Values are edited per category: the same species is adjusted independently on each of the three tabs.
-- Adding or deleting a species applies to all three categories at once, so every species always has exactly one record per category.
-- **Growth factor** inputs sit at the top of each category tab, one per growth tier (tier 1, 2, 3; default `1.0`). The **growth tier** column of the table shows and sets each species' tier for that category; the species' growth increments are multiplied by its tier's factor.
-
-| Method | Description | Python required |
-|---|---|:---:|
-| **Rebuild the executable** | Rebuild `ForeCarb.exe` from the new `species_data.json` | 3.10+ |
-| **Apply the JSON** | Copy `species_data.json` next to the existing `ForeCarb.exe` | No |
-
-> When adding a species, fill in the scientific-name column so English mode displays it.
-
-UI strings follow the same pattern: [`translations_ko_en.json`](translations_ko_en.json) holds every Korean-source → English string used by the interface. Edit the English column and restart — no rebuild required; place the edited file next to a deployed `ForeCarb.exe` to update it the same way.
-
----
-
-## 7. Build
-
-```powershell
-python build_exe.py                  # onefile (default) · --onedir · --debug
-python build_exe.py --clean-cache    # remove build/ and dist/ first
-python build_exe.py --rebuild-venv   # force-recreate the build venv
-python build_updater.py              # Equation Library Manager (or build_library_manager.bat)
-```
-
-`pyinstaller` need not be installed separately — the scripts create a dedicated venv (`~\.carboncalc_build_venv`); only the first build takes a few minutes. `species_data.json` is bundled automatically.
-
-**Installer (optional):** `build_exe.py --onedir` → `build_updater.py` → compile `installer.iss` with [Inno Setup 6](https://jrsoftware.org/isdl.php) → `installer_output\FORECAST-SW_Setup_1.1.exe`.
-
----
-
-## 8. Tests
-
-```powershell
-python -m unittest discover -s tests -v
-```
-
-22 regression tests reproduce Tables 3–4 and Figures 4–5: library record counts, area-normalized densities (`0.4972 / 0.3978 / 0.3315`), proportional scaling with represented count, diameter boundaries, scenario repeatability and year-zero agreement, shrub mm↔cm equivalence, execution of all 55 compatibility equations, and rejection of unsafe syntax. `tests/test_survival_preset.py` covers survival-adjusted projections (Eq. 6), the data workbook round trip, and the survival worksheet in XLSX exports. The same suite runs in CI on Windows with Python 3.10 and 3.11. `tests/test_fitted_range_audit.py` covers the upper growth limit and the fitted-range audit (Eq. 5), the share held at the upper limits and the years in which the Profile 1 records reach them, the plain year plots, equation IDs, the `Calculation_details` and `Fitted_range_audit` worksheets, the planting-area settings, and the reproduction of the bundled example workbook. Build environment and checksums: [BUILD_VERIFICATION.md](BUILD_VERIFICATION.md).
-
----
-
-## 9. Repository layout
+## 11. Repository layout
 
 ```
 ├── main.py                        ← entry point
@@ -478,7 +515,7 @@ python -m unittest discover -s tests -v
 
 ---
 
-## 10. Citation
+## 12. Citation
 
 > Jeong, K., Jo, G., Kim, J., Kim, H.-K., Kim, C.-B., Im, S., Park, K. H., & Lee, E.
 > *ForeCarb: Integrating allometric-equation management, carbon-stock assessment, and growth-scenario analysis for early-stage forest restoration.* Accompanying manuscript.
@@ -499,7 +536,7 @@ Reference numbers follow the bibliography of the revised manuscript; source keys
 
 ---
 
-## 11. License
+## 13. License
 
 | Scope | License |
 |---|---|
@@ -511,26 +548,3 @@ Individual allometric equations must retain the bibliographic information of the
 ---
 
 <sub>Supported by IPET (RS-2024-00398561, MAFRA), IITP (IITP-2026-RS-2020-II201462, MSIT), NRF (RS-2025-25430681, Ministry of Education), and NIFoS (FE0100-2022-01-2026), Republic of Korea.</sub>
-
-### Planting-area sensitivity and cross-site comparison
-
-`python reproduce_safeguard_sensitivity.py --out sensitivity.csv` reproduces the
-sensitivity example of Section 3.5 of the manuscript through the application
-code path. For Profile 1 (65 trees, 65 shrubs), shrub allowances of 0.10, 0.25,
-0.50 and 1.00 m² give required areas of 71.50, 81.25, 97.50 and 130.00 m². All
-pass at 400 m²; the last fails at 100 m². Accepted inventories retain
-198.89 kg C at year 0. The script checks all eight cases, restores session
-settings and never persists preferences. Expected results:
-[docs/safeguard_sensitivity.csv](docs/safeguard_sensitivity.csv).
-
-The defaults are 1.00 m² per tree and 0.25 m² per shrub (1 m and 0.5 m grids).
-They are based on crown widths measured in our young-tree and shrub sampling;
-the tree value also matches FAO's dense spacing. They limit the accepted counts
-and never enter the biomass or carbon calculation.
-
-For cross-site comparisons, use records with matching biomass pools and the same
-area definition, and keep subtotals separate to avoid double counting. The 22
-core equations estimate total (whole-plant) biomass; records in the domestic and
-international collections state their own component. ForeCarb does not enforce
-component compatibility automatically. Controlled examples demonstrate
-computational consistency only; see [the provenance ledger](docs/core_equation_provenance.tsv).

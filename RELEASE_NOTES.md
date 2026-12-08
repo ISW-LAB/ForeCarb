@@ -1,11 +1,11 @@
 # FORECAST-SW v1.1
 
-ForeCarb v1.1 source snapshot for the manuscript finalized on **7 December 2026**:
-[`manuscript-20261207`](https://github.com/ISW-LAB/ForeCarb/tree/manuscript-20261207).
-The original `v1.1` tag (19 November 2026) is retained. Executables and the
-installer have not been rebuilt for this snapshot.
+The v1.1 executables and installer were built on 8 December 2026 from the source
+tag [`manuscript-20261207`](https://github.com/ISW-LAB/ForeCarb/tree/manuscript-20261207);
+the installer `FORECAST-SW_Setup_1.1.exe` is attached to the
+[GitHub Release of the tag](https://github.com/ISW-LAB/ForeCarb/releases/tag/manuscript-20261207).
 
-## Changes in the 7 December snapshot
+## Changes of 7 December 2026
 
 - Align the English/Korean README and provenance documentation with the common
   whole-plant measurement framework for every species in the 22 core records.
@@ -18,7 +18,7 @@ installer have not been rebuilt for this snapshot.
   Profiles 1 and 2, equality occurs in year 8 and capping starts in year 9.
   Numerical flags, trajectories and the existing expected-value JSON keys are
   unchanged.
-- Correct citation repository links and document the dated source snapshot.
+- Correct citation repository links.
 - Preserve all equation coefficients, units, carbon fractions, increments and
   calculated results, including the existing Pinus thunbergii records.
 
@@ -38,8 +38,8 @@ The editable planting-area defaults remain 1.00 m² per tree and 0.25 m² per sh
 They affect input acceptance, not biomass values for accepted records.
 
 `reproduce_examples.py` checks Profiles 1–3 against the bundled expected values
-and can export their XLSX reports. Current validation is recorded in
-`BUILD_VERIFICATION.md`; older binary-build results remain identified as historical.
+and can export their XLSX reports. Current validation and the v1.1 binary build
+are recorded in `BUILD_VERIFICATION.md`.
 
 # FORECAST-SW v1.0
 
