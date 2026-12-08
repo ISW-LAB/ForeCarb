@@ -21,7 +21,7 @@ ForeCarb consists of two programs.
 | `ForeCarb.exe` | **Assessment Application** — site assessment, comparison, scenarios |
 | `ForeCarb-Equation-Library-Manager.exe` | **Equation Library Manager** — equation editing, validation, deployment |
 
-**Installer.** Download the v1.1 installer, `FORECAST-SW_Setup_1.1.exe`, from the [GitHub Release](https://github.com/ISW-LAB/ForeCarb/releases/tag/manuscript-20261207) and run it. The installer bundles both programs and Python, so a separate Python installation is not required. It was built from the source tag `manuscript-20261207`. The installer, the installed executables and the Start-menu entries use the packaging name FORECAST-SW; the application windows are titled ForeCarb.
+**Installer.** Download the v1.1 installer, `FORECAST-SW_Setup_1.1.exe`, from the [GitHub Release](https://github.com/ISW-LAB/ForeCarb/releases/tag/v1.1) and run it. The installer bundles both programs and Python, so a separate Python installation is not required. It was built from the source tag `v1.1`. The installer, the installed executables and the Start-menu entries use the packaging name FORECAST-SW; the application windows are titled ForeCarb.
 
 **From source.** Windows 10/11 (64-bit) with Python ≥ 3.10:
 
@@ -180,13 +180,13 @@ Figures 1–6 reproduce the manuscript figures. The README separates equations a
 | Nr | Description | Value |
 |:---:|---|---|
 | C1 | Current code version | v1.1 |
-| C2 | Permanent link to code/repository used for this code version | https://github.com/ISW-LAB/ForeCarb/tree/manuscript-20261207 (equation library: [`species_data.json`](species_data.json)) |
+| C2 | Permanent link to code/repository used for this code version | https://github.com/ISW-LAB/ForeCarb/tree/v1.1<br>Equation library: [`species_data.json`](species_data.json) |
 | C3 | Permanent link to Reproducible Capsule | Not applicable |
 | C4 | Legal Code License | [MIT](LICENSE); [KOGL Type 1](DATA_LICENSE.md) for `species_data.json` |
 | C5 | Code versioning system used | Git |
 | C6 | Languages, tools, and services used | Python, PyQt5, NumPy, Matplotlib, openpyxl, Pillow, PyVista/VTK, PyInstaller, Inno Setup |
-| C7 | Compilation requirements, OS & dependencies | Microsoft Windows 10/11 (64-bit); Python ≥ 3.10; `pip install -r requirements.txt`; `python main.py --lang en` |
-| C8 | Developer documentation/manual | [README.en.md](README.en.md) (English); [README.ko.md](README.ko.md) (Korean); runnable example: [`reproduce_examples.py`](reproduce_examples.py) |
+| C7 | Compilation requirements, OS & dependencies | Microsoft Windows 10/11 (64-bit); Python ≥ 3.10<br>Install: `pip install -r requirements.txt`<br>Run: `python main.py --lang en` |
+| C8 | Developer documentation/manual | [README.en.md](README.en.md) (English), [README.ko.md](README.ko.md) (Korean)<br>Runnable example: [`reproduce_examples.py`](reproduce_examples.py) |
 | C9 | Support email | [kc.jeong-isw@cbnu.ac.kr](mailto:kc.jeong-isw@cbnu.ac.kr); [gc.jo-isw@cbnu.ac.kr](mailto:gc.jo-isw@cbnu.ac.kr) |
 
 > [!IMPORTANT]

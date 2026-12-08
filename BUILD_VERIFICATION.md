@@ -1,7 +1,7 @@
 # FORECAST-SW v1.1 build verification
 
 Build and artifact verification: 2026-12-08 (Asia/Seoul), v1.1 build from the
-source of the tag `manuscript-20261207`.
+source of the tag `v1.1`.
 Test suite re-verified: 2026-12-07 (Asia/Seoul), Python 3.10.9, Windows 11,
 v1.1 source; run again on 2026-12-08 with Python 3.11.16 in the build
 environment.
@@ -20,10 +20,10 @@ directory. This is a validation-environment setting; calculation code is unchang
 
 The executable and installer checks below describe the v1.1 build of 2026-12-08.
 The executables and the installer were built from a clean clone of the source of
-7 December 2026. The tag `manuscript-20261207`, the source cited in the revised
+7 December 2026. The tag `v1.1`, the source cited in the revised
 manuscript, contains the same program code, equation library and build scripts;
 the documentation and the CI workflow were updated after the build. The installer is
-attached to the [GitHub Release of that tag](https://github.com/ISW-LAB/ForeCarb/releases/tag/manuscript-20261207).
+attached to the [GitHub Release of that tag](https://github.com/ISW-LAB/ForeCarb/releases/tag/v1.1).
 If the code or the equation library changes, rebuild the executables and the
 installer and replace the checksums below before distributing binaries.
 

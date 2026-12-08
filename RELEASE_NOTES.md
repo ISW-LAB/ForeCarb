@@ -1,9 +1,9 @@
 # FORECAST-SW v1.1
 
 The v1.1 executables and installer were built on 8 December 2026 from the source
-tag [`manuscript-20261207`](https://github.com/ISW-LAB/ForeCarb/tree/manuscript-20261207);
+tag [`v1.1`](https://github.com/ISW-LAB/ForeCarb/tree/v1.1);
 the installer `FORECAST-SW_Setup_1.1.exe` is attached to the
-[GitHub Release of the tag](https://github.com/ISW-LAB/ForeCarb/releases/tag/manuscript-20261207).
+[GitHub Release of the tag](https://github.com/ISW-LAB/ForeCarb/releases/tag/v1.1).
 
 ## Changes of 7 December 2026
 

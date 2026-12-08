@@ -21,7 +21,7 @@ ForeCarb는 두 프로그램으로 구성된다.
 | `ForeCarb.exe` | **Assessment Application** — 대상지 평가·비교·시나리오 |
 | `ForeCarb-Equation-Library-Manager.exe` | **Equation Library Manager** — 상대생장식 편집·검증·배포 |
 
-**설치 파일.** v1.1 설치 파일 `FORECAST-SW_Setup_1.1.exe`를 [GitHub Release](https://github.com/ISW-LAB/ForeCarb/releases/tag/manuscript-20261207)에서 내려받아 실행한다. 설치 프로그램은 두 프로그램과 Python을 함께 포함하므로 Python을 따로 설치할 필요가 없다. 설치 파일은 소스 태그 `manuscript-20261207`에서 빌드했다. 설치 파일, 설치된 실행 파일, 시작 메뉴 항목은 패키징 이름 FORECAST-SW를 쓰며, 프로그램 창의 제목은 ForeCarb이다.
+**설치 파일.** v1.1 설치 파일 `FORECAST-SW_Setup_1.1.exe`를 [GitHub Release](https://github.com/ISW-LAB/ForeCarb/releases/tag/v1.1)에서 내려받아 실행한다. 설치 프로그램은 두 프로그램과 Python을 함께 포함하므로 Python을 따로 설치할 필요가 없다. 설치 파일은 소스 태그 `v1.1`에서 빌드했다. 설치 파일, 설치된 실행 파일, 시작 메뉴 항목은 패키징 이름 FORECAST-SW를 쓰며, 프로그램 창의 제목은 ForeCarb이다.
 
 **소스 실행.** Windows 10/11 (64-bit), Python ≥ 3.10:
 
@@ -176,13 +176,13 @@ Figure 1–6은 원고와 같으며, 이 문서는 식과 파라미터 출처를
 | Nr | 항목 | 내용 |
 |:---:|---|---|
 | C1 | 현재 코드 버전 | v1.1 |
-| C2 | 이 코드 버전의 저장소 영구 링크 | https://github.com/ISW-LAB/ForeCarb/tree/manuscript-20261207 (식 라이브러리: [`species_data.json`](species_data.json)) |
+| C2 | 이 코드 버전의 저장소 영구 링크 | https://github.com/ISW-LAB/ForeCarb/tree/v1.1<br>식 라이브러리: [`species_data.json`](species_data.json) |
 | C3 | 재현 캡슐 영구 링크 | 해당 없음 |
 | C4 | 코드 라이선스 | [MIT](LICENSE); `species_data.json` 은 [공공누리 제1유형](DATA_LICENSE.md) |
 | C5 | 버전 관리 시스템 | Git |
 | C6 | 사용 언어·도구·서비스 | Python, PyQt5, NumPy, Matplotlib, openpyxl, Pillow, PyVista/VTK, PyInstaller, Inno Setup |
-| C7 | 컴파일 요구사항·OS·의존성 | Microsoft Windows 10/11 (64-bit); Python ≥ 3.10; `pip install -r requirements.txt`; `python main.py --lang ko` |
-| C8 | 개발자 문서·매뉴얼 | [README.en.md](README.en.md) (English); [README.ko.md](README.ko.md) (Korean); 재현 예시: [`reproduce_examples.py`](reproduce_examples.py) |
+| C7 | 컴파일 요구사항·OS·의존성 | Microsoft Windows 10/11 (64-bit); Python ≥ 3.10<br>설치: `pip install -r requirements.txt`<br>실행: `python main.py --lang ko` |
+| C8 | 개발자 문서·매뉴얼 | [README.en.md](README.en.md) (English), [README.ko.md](README.ko.md) (Korean)<br>재현 예시: [`reproduce_examples.py`](reproduce_examples.py) |
 | C9 | 문의 이메일 | [kc.jeong-isw@cbnu.ac.kr](mailto:kc.jeong-isw@cbnu.ac.kr); [gc.jo-isw@cbnu.ac.kr](mailto:gc.jo-isw@cbnu.ac.kr) |
 
 > [!IMPORTANT]
@@ -551,4 +551,4 @@ Manager는 4개 컬렉션의 레코드를 관리한다. Figure 2의 화면은 �
 직경 생장량은 국립산림과학원 이전 과제에서 관측한 수종별 직경 생장의 구간 평균으로, 편집 가능한 시나리오 입력이며 66개 값을 원자료에서 모두 다시 계산할 수는 없다.
 입력창은 최초 목록 또는 검색 결과의 첫 항목을 표시한다. 이는 과학적 적합도에 따른 추천이 아니며,
 사용자가 적합한 식 ID를 선택해야 한다. a/b/CF 직접 수정은 교목·관목 핵심 식에서만 가능하다.
-v1.1 설치 파일은 [GitHub Release](https://github.com/ISW-LAB/ForeCarb/releases/tag/manuscript-20261207)에서 내려받을 수 있으며, 소스에서도 실행할 수 있다.
+v1.1 설치 파일은 [GitHub Release](https://github.com/ISW-LAB/ForeCarb/releases/tag/v1.1)에서 내려받을 수 있으며, 소스에서도 실행할 수 있다.
