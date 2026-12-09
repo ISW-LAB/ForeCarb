@@ -43,7 +43,7 @@ workbooks of Profiles 1–3.
 
 ## Checks performed
 
-1. `python -m unittest discover -s tests -v`: 81 tests passed, including the
+1. `python -m unittest discover -s tests -v`: 103 tests passed, including the
    English coverage of both UIs (the assessment app and the Equation Library
    Manager, which carries its own translation table), the
    shared-centimeter DBH/RCD contract, legacy shrub-equation equivalence,

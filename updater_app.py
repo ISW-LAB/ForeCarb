@@ -35,7 +35,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PyQt5.QtCore import QThread, pyqtSignal, Qt
+from PyQt5.QtCore import QThread, QTimer, pyqtSignal, Qt
 from PyQt5.QtGui import QFont
 from PyQt5.QtWidgets import (
     QAbstractItemView, QSizePolicy, QStyledItemDelegate, QApplication, QComboBox, QDialog, QDialogButtonBox,
@@ -191,6 +191,11 @@ _EN: dict[str, str] = {
     "변경됨 — 아직 파일에 저장되지 않았습니다": "Modified — not yet saved to the file",
     "변경 없음 (파일과 동기화됨)": "No changes (in sync with the file)",
     "새수종": "NewSpecies",
+    "{where}: 수종명 '{name}' 이 교목·관목 표에 함께 있습니다":
+        "{where}: species name '{name}' appears in both the tree and the shrub table",
+    "눌러서 국내 또는 국외를 선택합니다": "Click to choose Domestic or International",
+    "'{name}' 의 구분이 비어 있습니다 — 구분 칸을 눌러 국내 또는 국외를 선택하세요":
+        "'{name}': the category is blank — click the category cell and choose Domestic or International",
     "삭제할 행을 먼저 선택하세요.": "Select the rows to delete first.",
     "{n}개 수종을 삭제할까요?\n{names}": "Delete {n} species?\n{names}",
     "입력 오류": "Input error", "검증 실패": "Validation failed", "미저장 변경": "Unsaved changes",
@@ -824,10 +829,35 @@ _COL_EQ_FIELDS = (_COL_DMIN, _COL_DMAX, _COL_EQ, _COL_V1, _COL_V2,
 _COL_EQ_ONLY = tuple(c for c in _COL_EQ_FIELDS if c not in _COL_CORE)
 _COL_CORE_ONLY = tuple(c for c in _COL_CORE if c not in _COL_EQ_FIELDS)
 
-_ROLE_ROW_KIND = Qt.UserRole + 2   # 행 종류: 핵심(_ROW_CORE) / 국내 / 국외
+_ROLE_ROW_KIND = Qt.UserRole + 2   # 행 종류: 핵심(_ROW_CORE) / 국내 / 국외 / 미지정
+_ROLE_NEW_ROW = Qt.UserRole + 3    # 수종명 셀: 이번 편집에서 새로 추가한 행
+_ROLE_TOUCHED = Qt.UserRole + 4    # 사용자가 이 대상지에서 직접 고친 셀
+_ROLE_UID = Qt.UserRole + 5        # 수종명 셀: 세 대상지의 같은 수종 행을 잇는 고정 식별자
 _ROW_CORE = "core"
 _ORIGIN_DOM = "domestic"
 _ORIGIN_FOR = "foreign"
+# 새로 추가한 식형 행 — 사용자가 구분(국내/국외)을 고를 때까지 비어 있다.
+_ROW_UNSET = "unset"
+
+
+def _origin_label(row_kind: str) -> str:
+    """행 종류 → '구분' 칸에 보이는 글자 (미지정이면 빈칸)."""
+    if row_kind == _ROW_CORE:
+        return tr("핵심")
+    if row_kind == _ORIGIN_DOM:
+        return tr("국내")
+    if row_kind == _ORIGIN_FOR:
+        return tr("국외")
+    return ""
+
+
+def _origin_from_label(text: str) -> str | None:
+    text = (text or "").strip()
+    if text == tr("국내"):
+        return _ORIGIN_DOM
+    if text == tr("국외"):
+        return _ORIGIN_FOR
+    return None
 
 _KIND_TREE, _KIND_SHRUB = "tree", "shrub"
 
@@ -960,6 +990,39 @@ class _TierDelegate(QStyledItemDelegate):
         model.setData(index, editor.currentText())
 
 
+class _OriginDelegate(QStyledItemDelegate):
+    """'구분' 열 — 식형 행에서 국내·국외 중 하나를 고르는 콤보 편집기.
+
+    핵심(계수형) 행의 구분 칸은 읽기 전용이라 이 편집기가 열리지 않는다.
+    """
+
+    def createEditor(self, parent, _option, _index):    # noqa: N802 — Qt 시그니처
+        combo = QComboBox(parent)
+        combo.addItems([tr("국내"), tr("국외")])
+        combo.activated.connect(lambda _i, c=combo: self._commit(c))
+        QTimer.singleShot(0, lambda c=combo: self._show_popup(c))
+        return combo
+
+    @staticmethod
+    def _show_popup(combo) -> None:
+        try:
+            combo.showPopup()
+        except RuntimeError:        # 편집기가 이미 닫혔다
+            pass
+
+    def _commit(self, combo) -> None:
+        self.commitData.emit(combo)
+        self.closeEditor.emit(combo)
+
+    def setEditorData(self, editor, index):              # noqa: N802
+        editor.setCurrentIndex(editor.findText(str(index.data() or "").strip()))
+
+    def setModelData(self, editor, model, index):        # noqa: N802
+        text = editor.currentText()
+        if editor.currentIndex() >= 0 and text:
+            model.setData(index, text)
+
+
 def _section_equation_unit(data: dict | None, section: str) -> str:
     """Return the source-equation diameter unit declared by the JSON schema."""
     schema = (data or {}).get("_schema")
@@ -1078,6 +1141,8 @@ class SpeciesEditor(QGroupBox):
         self._env_list: list[str] = list(_DEFAULT_ENVIRONMENTS)
         self._tiers: dict = {}               # {수종: {대상지: 티어}} — 불러온 값
         self._tier_delegate = _TierDelegate(self)
+        self._origin_delegate = _OriginDelegate(self)
+        self._uid_counter = 0                # 새로 추가한 행의 식별자 일련번호
         self._build_ui()
 
     # ── UI ────────────────────────────────────────────────────────
@@ -1108,7 +1173,9 @@ class SpeciesEditor(QGroupBox):
         t.setMinimumHeight(_px(250))
         t.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         t.setItemDelegateForColumn(_COL_TIER, self._tier_delegate)
+        t.setItemDelegateForColumn(_COL_ORIGIN, self._origin_delegate)
         t.itemChanged.connect(self._on_item_changed)
+        t.cellClicked.connect(lambda r, c, table=t: self._on_cell_clicked(table, r, c))
         return t
 
     def _build_ui(self):
@@ -1221,9 +1288,103 @@ class SpeciesEditor(QGroupBox):
         self.save_btn.setEnabled(self._data is not None and dirty)
         self.dirty_changed.emit(dirty)
 
-    def _on_item_changed(self, _item):
-        if not self._loading:
-            self._set_dirty(True)
+    def _on_item_changed(self, item):
+        if self._loading:
+            return
+        self._loading = True
+        try:
+            self._sync_edit(item)
+        finally:
+            self._loading = False
+        self._set_dirty(True)
+
+    def _on_cell_clicked(self, t: QTableWidget, r: int, c: int) -> None:
+        """구분 칸은 한 번만 눌러도 국내/국외 선택 목록이 열린다."""
+        if c != _COL_ORIGIN:
+            return
+        item = t.item(r, c)
+        if item is not None and item.flags() & Qt.ItemIsEditable:
+            t.editItem(item)
+
+    @staticmethod
+    def _row_uid(t: QTableWidget, r: int) -> str:
+        item = t.item(r, _COL_NAME)
+        return (item.data(_ROLE_UID) if item else None) or ""
+
+    def _twin_rows(self, t: QTableWidget, r: int) -> list:
+        """같은 수종의 다른 대상지 행 [(표, 행번호)].
+
+        수종명이 아니라 행을 만들 때 붙인 식별자로 찾는다 — 편집 도중 이름이 잠시
+        다른 수종과 겹쳐도 그 수종의 행을 건드리지 않는다.
+        """
+        uid = self._row_uid(t, r)
+        twins = []
+        if not uid:
+            return twins
+        for table in self.env_tables.values():
+            if table is t:
+                continue
+            for row in range(table.rowCount()):
+                if self._row_uid(table, row) == uid:
+                    twins.append((table, row))
+        return twins
+
+    def _sync_edit(self, item) -> None:
+        """한 대상지에서 고친 내용 중 수종 단위인 것을 나머지 대상지에 맞춘다.
+
+        - 수종명과 구분(국내/국외)은 수종 하나에 하나뿐이므로 항상 함께 바뀐다.
+        - 새로 추가한 행은 다른 대상지에서 아직 직접 고치지 않은 칸에 같은 값을
+          채워, 식을 대상지마다 세 번 입력하지 않아도 저장할 수 있게 한다.
+        """
+        t = item.tableWidget()
+        if t is None:
+            return
+        r, c = item.row(), item.column()
+        name_it = t.item(r, _COL_NAME)
+        if name_it is None:
+            return
+
+        if c == _COL_NAME:
+            if not (item.flags() & Qt.ItemIsEditable):
+                return
+            old = item.data(_ROLE_TRUE_NAME) or ""
+            new = item.text().strip()
+            if new == old:
+                return
+            for table, row in self._twin_rows(t, r):
+                other = table.item(row, _COL_NAME)
+                if other.flags() & Qt.ItemIsEditable:
+                    other.setText(new)
+                _set_true_name(other, new)
+            _set_true_name(item, new)
+            return
+
+        if c == _COL_ORIGIN:
+            kind = _origin_from_label(item.text())
+            if kind is None or self._row_kind(t, r) == _ROW_CORE:
+                item.setText(_origin_label(self._row_kind(t, r)))
+                return
+            for table, row in [(t, r)] + self._twin_rows(t, r):
+                if self._row_kind(table, row) == _ROW_CORE:
+                    continue
+                table.item(row, _COL_NAME).setData(_ROLE_ROW_KIND, kind)
+                origin_it = table.item(row, _COL_ORIGIN)
+                if origin_it is not None:
+                    origin_it.setText(_origin_label(kind))
+            return
+
+        item.setData(_ROLE_TOUCHED, True)
+        # 생장 티어는 대상지마다 따로 정하는 값이고 기본값(1)으로도 저장되므로 맞추지 않는다.
+        if c == _COL_TIER or not name_it.data(_ROLE_NEW_ROW):
+            return
+        for table, row in self._twin_rows(t, r):
+            if not table.item(row, _COL_NAME).data(_ROLE_NEW_ROW):
+                continue
+            other = table.item(row, c)
+            if other is None or other.data(_ROLE_TOUCHED):
+                continue
+            other.setText(item.text())
+            other.setToolTip(item.toolTip())
 
     def _current_env(self) -> str:
         idx = self.tabs.currentIndex()
@@ -1306,8 +1467,7 @@ class SpeciesEditor(QGroupBox):
 
     def _append_eq_row(self, t: QTableWidget, name: str, sci_name: str, rec: dict,
                        origin: str, tier: int = _DEFAULT_TIER) -> None:
-        label = tr("국내") if origin == _ORIGIN_DOM else tr("국외")
-        r = self._new_row(t, name, sci_name, origin, label, tier)
+        r = self._new_row(t, name, sci_name, origin, _origin_label(origin), tier)
         rng = rec.get("range") or [None, None]
         v2 = rec.get("var2") or {}
         values = {
@@ -1332,13 +1492,23 @@ class SpeciesEditor(QGroupBox):
         name_it = _mk_item(sci_name if swap else name, editable=not swap)
         _set_true_name(name_it, name)
         name_it.setData(_ROLE_ROW_KIND, row_kind)
+        name_it.setData(_ROLE_UID, "%s\x00%s" % (row_kind, name))
         t.setItem(r, _COL_NAME, name_it)
         t.setItem(r, _COL_SCI, _mk_item(sci_name))
-        t.setItem(r, _COL_ORIGIN, _mk_item(origin_label, editable=False))
+        t.setItem(r, _COL_ORIGIN, self._origin_item(row_kind, origin_label))
         tier_it = _mk_item(str(tier))
         tier_it.setTextAlignment(Qt.AlignCenter)
         t.setItem(r, _COL_TIER, tier_it)
         return r
+
+    @staticmethod
+    def _origin_item(row_kind: str, label: str | None = None) -> QTableWidgetItem:
+        """'구분' 칸 — 핵심 행은 읽기 전용, 식형 행은 눌러서 국내/국외를 고른다."""
+        it = _mk_item(_origin_label(row_kind) if label is None else label,
+                      editable=row_kind != _ROW_CORE)
+        if row_kind != _ROW_CORE:
+            it.setToolTip(tr("눌러서 국내 또는 국외를 선택합니다"))
+        return it
 
     @staticmethod
     def _row_kind(t: QTableWidget, r: int) -> str:
@@ -1358,13 +1528,21 @@ class SpeciesEditor(QGroupBox):
         while candidate in existing:
             candidate, n = "%s%d" % (name, n), n + 1
 
-        arr = ([0.1, 2.5, 0.5, 1, 30, 0.1, 0.1, 0.1] if kind == _KIND_TREE
-               else [0.0002, 2.5, 0.5, 0.5, 4.0, 0.2, 0.2, 0.2])
+        # 새 수종은 식형(확장) 레코드로 만든다 — 상대생장식을 직접 적고, 구분은
+        # 비워 두어 사용자가 국내/국외를 고르게 한다. 설명변수 라벨은 표의 생장형을
+        # 따른다(저장 후 다시 열 때 RCD → 관목, 그 외 → 교목으로 분류되기 때문).
+        rec = {"equation": "", "range": [None, None],
+               "var1": "DBH (cm)" if kind == _KIND_TREE else "RCD (cm)"}
+        self._uid_counter += 1
+        uid = "new\x00%d" % self._uid_counter
         self._loading = True
         try:
             for env in self._env_list:
-                self._append_core_row(self.env_tables[(env, kind)], candidate, "",
-                                      list(arr))
+                table = self.env_tables[(env, kind)]
+                self._append_eq_row(table, candidate, "", rec, _ROW_UNSET)
+                name_it = table.item(table.rowCount() - 1, _COL_NAME)
+                name_it.setData(_ROLE_NEW_ROW, True)
+                name_it.setData(_ROLE_UID, uid)
         finally:
             self._loading = False
 
@@ -1388,12 +1566,12 @@ class SpeciesEditor(QGroupBox):
                 .format(n=len(rows), names=", ".join(names)),
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
             return
-        targets = set(names)
+        targets = {self._row_uid(t, r) for r in rows}
         self._loading = True
         try:
             for (_env, _kind), table in self.env_tables.items():
                 for r in range(table.rowCount() - 1, -1, -1):
-                    if _get_true_name(table.item(r, _COL_NAME)) in targets:
+                    if self._row_uid(table, r) in targets:
                         table.removeRow(r)
         finally:
             self._loading = False
@@ -1415,8 +1593,9 @@ class SpeciesEditor(QGroupBox):
 
         tiers: dict = {}
         for env in self._env_list:
+            seen: set[str] = set()       # 교목·관목 표를 통틀어 수종명은 하나뿐이어야 한다
             for kind in (_KIND_TREE, _KIND_SHRUB):
-                self._collect_env_table(env, kind, sections, sci_map, errors, tiers)
+                self._collect_env_table(env, kind, sections, sci_map, errors, tiers, seen)
         if errors:
             return errors, None
 
@@ -1462,7 +1641,8 @@ class SpeciesEditor(QGroupBox):
         return result
 
     def _collect_env_table(self, env: str, kind: str, sections: dict,
-                           sci_map: dict, errors: list, tiers: dict) -> None:
+                           sci_map: dict, errors: list, tiers: dict,
+                           seen_env: set | None = None) -> None:
         t = self.env_tables[(env, kind)]
         core_section = _SECTION_TREE if kind == _KIND_TREE else _SECTION_SHRUB
         storage_scale = _display_scale(self._data, core_section)
@@ -1480,6 +1660,12 @@ class SpeciesEditor(QGroupBox):
                               .format(where=where, name=name))
                 continue
             seen.add(name)
+            if seen_env is not None:
+                if name in seen_env:
+                    errors.append(tr("{where}: 수종명 '{name}' 이 교목·관목 표에 함께 있습니다")
+                                  .format(where=where, name=name))
+                    continue
+                seen_env.add(name)
 
             tier_text = (t.item(r, _COL_TIER).text() if t.item(r, _COL_TIER) else "").strip()
             if tier_text not in ("1", "2", "3"):
@@ -1494,6 +1680,12 @@ class SpeciesEditor(QGroupBox):
             if sci_text.strip() and base not in sci_map:
                 sci_map[base] = sci_text.strip()
 
+            if row_kind == _ROW_UNSET:
+                message = tr("'{name}' 의 구분이 비어 있습니다 — 구분 칸을 눌러 "
+                             "국내 또는 국외를 선택하세요").format(name=name)
+                if message not in errors:      # 대상지마다 되풀이하지 않는다
+                    errors.append(message)
+                continue
             if row_kind == _ROW_CORE:
                 record = self._read_core_row(t, r, name, where, storage_scale, errors)
                 if record is not None:
@@ -1597,8 +1789,15 @@ class SpeciesEditor(QGroupBox):
     # ── 언어 전환 시 표 내용 보존 ─────────────────────────────────
     def snapshot(self) -> dict:
         rows = {}
+        flags = {}
         for (env, kind), t in self.env_tables.items():
             cells_all = []
+            flags["%s\x00%s" % (env, kind)] = [
+                [bool(t.item(r, _COL_NAME) and t.item(r, _COL_NAME).data(_ROLE_NEW_ROW)),
+                 [c for c in range(t.columnCount())
+                  if t.item(r, c) is not None and t.item(r, c).data(_ROLE_TOUCHED)],
+                 self._row_uid(t, r)]
+                for r in range(t.rowCount())]
             for r in range(t.rowCount()):
                 cells = [(t.item(r, c).text() if t.item(r, c) else "")
                          for c in range(t.columnCount())]
@@ -1607,7 +1806,7 @@ class SpeciesEditor(QGroupBox):
             rows["%s\x00%s" % (env, kind)] = cells_all
         factors = {"%s\x00%s" % (env, tier): spin.value()
                    for (env, tier), spin in self.factor_spins.items()}
-        return {"data": self._data, "dirty": self._dirty, "rows": rows,
+        return {"data": self._data, "dirty": self._dirty, "rows": rows, "flags": flags,
                 "factors": factors, "tab": self.tabs.currentIndex()}
 
     def restore(self, snap: dict):
@@ -1620,8 +1819,12 @@ class SpeciesEditor(QGroupBox):
                     spin.setValue(float(value))
             for (env, kind), t in self.env_tables.items():
                 t.setRowCount(0)
-                for packed in (snap.get("rows") or {}).get("%s\x00%s" % (env, kind), []):
+                key = "%s\x00%s" % (env, kind)
+                row_flags = (snap.get("flags") or {}).get(key, [])
+                for n, packed in enumerate((snap.get("rows") or {}).get(key, [])):
                     row_kind, cells = packed[0], packed[1:]
+                    is_new, touched, uid = (row_flags[n] if n < len(row_flags)
+                                            else (False, [], ""))
                     r = t.rowCount()
                     t.insertRow(r)
                     true_name = cells[_COL_NAME] if cells else ""
@@ -1635,12 +1838,17 @@ class SpeciesEditor(QGroupBox):
                                           editable=not swap)
                             _set_true_name(it, true_name)
                             it.setData(_ROLE_ROW_KIND, row_kind)
+                            it.setData(_ROLE_UID, uid or "%s\x00%s" % (row_kind, true_name))
+                            if is_new:
+                                it.setData(_ROLE_NEW_ROW, True)
                         elif c == _COL_SCI:
                             it = _mk_item(text)
                         elif c == _COL_ORIGIN:
-                            it = _mk_item(text, editable=False)
+                            it = self._origin_item(row_kind)
                         else:
                             it = _mk_item(text, editable=c in editable_cols)
+                        if c in touched:
+                            it.setData(_ROLE_TOUCHED, True)
                         t.setItem(r, c, it)
                 _tidy_columns(t)
             self.tabs.setCurrentIndex(snap.get("tab", 0))
