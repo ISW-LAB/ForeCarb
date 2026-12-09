@@ -1,7 +1,7 @@
 # FORECAST-SW v1.1 build verification
 
 Build and artifact verification: 2026-12-09 (Asia/Seoul), v1.1 rebuild from
-commit `5c6d172` of `main`, one commit after the tag `v1.1`.
+the source of the tag `v1.1`.
 Test suite re-verified: 2026-12-07 (Asia/Seoul), Python 3.10.9, Windows 11,
 v1.1 source; run again on 2026-12-09 with Python 3.11.16 in the build
 environment.
@@ -20,12 +20,16 @@ directory. This is a validation-environment setting; calculation code is unchang
 
 The executable and installer checks below describe the v1.1 rebuild of 2026-12-09.
 The executables and the installer were built from the source at commit `5c6d172`.
-That commit follows the tag `v1.1`, the source cited in the revised manuscript,
-and changes only the Equation Library Manager (`updater_app.py`: a species added
-in the Manager is an equation record whose category the user chooses) and its
-tests; the code of the Assessment Application, the equation library and the build
-scripts are those of the tag. The installer replaces the one of 2026-12-08 and is
-attached to the [GitHub Release of that tag](https://github.com/ISW-LAB/ForeCarb/releases/tag/v1.1).
+The tag `v1.1`, the source cited in the revised manuscript, was moved on
+2026-12-09 from commit `03e8d9c` to the commit that holds this document. It
+contains the same program code, equation library and build scripts as commit
+`5c6d172`; the documentation was updated after the build. Compared with the tag
+as first published on 2026-12-08, the only code change is in the Equation Library
+Manager (`updater_app.py`: a species added in the Manager is an equation record
+whose category the user chooses) and its tests; the code of the Assessment
+Application and the equation library are unchanged. The installer replaces the
+one of 2026-12-08 and is attached to the
+[GitHub Release of that tag](https://github.com/ISW-LAB/ForeCarb/releases/tag/v1.1).
 If the code or the equation library changes, rebuild the executables and the
 installer and replace the checksums below before distributing binaries.
 

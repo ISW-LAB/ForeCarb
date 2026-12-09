@@ -21,7 +21,7 @@ ForeCarb consists of two programs.
 | `ForeCarb.exe` | **Assessment Application** — site assessment, comparison, scenarios |
 | `ForeCarb-Equation-Library-Manager.exe` | **Equation Library Manager** — equation editing, validation, deployment |
 
-**Installer.** Download the v1.1 installer, `FORECAST-SW_Setup_1.1.exe`, from the [GitHub Release](https://github.com/ISW-LAB/ForeCarb/releases/tag/v1.1) and run it. The installer bundles both programs and Python, so a separate Python installation is not required. It was rebuilt on 9 December 2026 from commit `5c6d172` of `main`, one commit after the source tag `v1.1`; that commit changes only the Equation Library Manager and its tests. The installer, the installed executables and the Start-menu entries use the packaging name FORECAST-SW; the application windows are titled ForeCarb.
+**Installer.** Download the v1.1 installer, `FORECAST-SW_Setup_1.1.exe`, from the [GitHub Release](https://github.com/ISW-LAB/ForeCarb/releases/tag/v1.1) and run it. The installer bundles both programs and Python, so a separate Python installation is not required. It was built from the source tag `v1.1`. The installer, the installed executables and the Start-menu entries use the packaging name FORECAST-SW; the application windows are titled ForeCarb.
 
 **From source.** Windows 10/11 (64-bit) with Python ≥ 3.10:
 

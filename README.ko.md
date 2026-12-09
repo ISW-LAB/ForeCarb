@@ -21,7 +21,7 @@ ForeCarb는 두 프로그램으로 구성된다.
 | `ForeCarb.exe` | **Assessment Application** — 대상지 평가·비교·시나리오 |
 | `ForeCarb-Equation-Library-Manager.exe` | **Equation Library Manager** — 상대생장식 편집·검증·배포 |
 
-**설치 파일.** v1.1 설치 파일 `FORECAST-SW_Setup_1.1.exe`를 [GitHub Release](https://github.com/ISW-LAB/ForeCarb/releases/tag/v1.1)에서 내려받아 실행한다. 설치 프로그램은 두 프로그램과 Python을 함께 포함하므로 Python을 따로 설치할 필요가 없다. 설치 파일은 2026년 12월 9일에 소스 태그 `v1.1`보다 한 커밋 뒤인 `main`의 커밋 `5c6d172`에서 다시 빌드했다. 이 커밋은 Equation Library Manager와 그 테스트만 바꾼다. 설치 파일, 설치된 실행 파일, 시작 메뉴 항목은 패키징 이름 FORECAST-SW를 쓰며, 프로그램 창의 제목은 ForeCarb이다.
+**설치 파일.** v1.1 설치 파일 `FORECAST-SW_Setup_1.1.exe`를 [GitHub Release](https://github.com/ISW-LAB/ForeCarb/releases/tag/v1.1)에서 내려받아 실행한다. 설치 프로그램은 두 프로그램과 Python을 함께 포함하므로 Python을 따로 설치할 필요가 없다. 설치 파일은 소스 태그 `v1.1`에서 빌드했다. 설치 파일, 설치된 실행 파일, 시작 메뉴 항목은 패키징 이름 FORECAST-SW를 쓰며, 프로그램 창의 제목은 ForeCarb이다.
 
 **소스 실행.** Windows 10/11 (64-bit), Python ≥ 3.10:
 
