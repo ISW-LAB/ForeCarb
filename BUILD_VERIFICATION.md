@@ -1,12 +1,12 @@
 # FORECAST-SW v1.1 build verification
 
-Build and artifact verification: 2026-12-08 (Asia/Seoul), v1.1 build from the
-source of the tag `v1.1`.
+Build and artifact verification: 2026-12-09 (Asia/Seoul), v1.1 rebuild from
+commit `5c6d172` of `main`, one commit after the tag `v1.1`.
 Test suite re-verified: 2026-12-07 (Asia/Seoul), Python 3.10.9, Windows 11,
-v1.1 source; run again on 2026-12-08 with Python 3.11.16 in the build
+v1.1 source; run again on 2026-12-09 with Python 3.11.16 in the build
 environment.
 
-The 81-test suite passed. `python reproduce_examples.py --out <directory>`
+The 103-test suite passed. `python reproduce_examples.py --out <directory>`
 reproduced all four bundled sites (Profiles 1–3 and the survival-adjusted Profile 1).
 The checked-in Profile 1 XLSX was regenerated with the clarified audit label;
 all numeric cells match the previous report. The equation library SHA-256 remains
@@ -18,11 +18,13 @@ For the local virtual environment in a non-ASCII Windows directory,
 `QT_QPA_PLATFORM_PLUGIN_PATH` was set explicitly to PyQt5's `Qt5/plugins/platforms`
 directory. This is a validation-environment setting; calculation code is unchanged.
 
-The executable and installer checks below describe the v1.1 build of 2026-12-08.
-The executables and the installer were built from a clean clone of the source of
-7 December 2026. The tag `v1.1`, the source cited in the revised
-manuscript, contains the same program code, equation library and build scripts;
-the documentation and the CI workflow were updated after the build. The installer is
+The executable and installer checks below describe the v1.1 rebuild of 2026-12-09.
+The executables and the installer were built from the source at commit `5c6d172`.
+That commit follows the tag `v1.1`, the source cited in the revised manuscript,
+and changes only the Equation Library Manager (`updater_app.py`: a species added
+in the Manager is an equation record whose category the user chooses) and its
+tests; the code of the Assessment Application, the equation library and the build
+scripts are those of the tag. The installer replaces the one of 2026-12-08 and is
 attached to the [GitHub Release of that tag](https://github.com/ISW-LAB/ForeCarb/releases/tag/v1.1).
 If the code or the equation library changes, rebuild the executables and the
 installer and replace the checksums below before distributing binaries.
@@ -67,29 +69,34 @@ workbooks of Profiles 1–3.
    The UI test uses real Qt controls and Matplotlib with the GPU renderer mocked.
    Updater output-name validation and custom EXE copying in onefile/onedir modes
    are tested with the PyInstaller subprocess mocked.
+   The Manager's table editor is tested through its Qt widgets: adding a species
+   as an equation record, choosing its category, values carried to the other
+   site categories, renaming, deleting, input validation, the language switch,
+   and loading the saved library in the assessment application.
    The count above is checked by the suite itself: the test
    `test_build_verification_records_the_current_suite_size` discovers the tests
    at run time and fails if this document and the suite disagree, so adding or
    removing a test requires updating this line in the same change.
 2. `python build_exe.py --onedir`: completed successfully.
-3. `FORECAST-SW.exe` (installed copy): English-interface startup smoke test
-   passed with no Python on the `PATH`.
-4. `python build_updater.py`: completed successfully.
-5. `FORECAST-SW-Equation-Library-Manager.exe` (installed copy): startup smoke
+3. `FORECAST-SW.exe` (built copy in `dist`): English-interface startup smoke
    test passed with no Python on the `PATH`.
+4. `python build_updater.py`: completed successfully.
+5. `FORECAST-SW-Equation-Library-Manager.exe` (built copy in `dist`): startup
+   smoke test passed with no Python on the `PATH`.
 6. `installer.iss`: compiled successfully with Inno Setup.
 7. Windows product-version metadata: version 1.1 confirmed for the Assessment
    Application, Equation Library Manager, and installer.
-8. `FORECAST-SW_Setup_1.1.exe`: silent per-user installation and uninstallation
-   passed; the installed `species_data.json` has the SHA-256 given above.
+8. `FORECAST-SW_Setup_1.1.exe`: the file downloaded from the GitHub Release has
+   the SHA-256 given below. Silent per-user installation and uninstallation
+   passed for the installer of 2026-12-08 and were not repeated for the rebuild.
 
 ## Locally reproduced artifacts
 
 | Artifact | Bytes | SHA-256 |
 |---|---:|---|
-| `dist/FORECAST-SW/FORECAST-SW.exe` | 13,336,924 | `30DFA86A90A96DC752824319ADF3D37BB5B7E87780D535344DB7675D8CB5D606` |
-| `dist/FORECAST-SW-Equation-Library-Manager.exe` | 47,887,625 | `CAB8445527769C009894FB0316D671F0F503E703380B5579C11ACAD417775FCB` |
-| `installer_output/FORECAST-SW_Setup_1.1.exe` | 150,764,104 | `9FA1D1D072AB1EA90967F6AB65ED9CEDDC5AE3B24213ECFAD426375D3ADBA7F6` |
+| `dist/FORECAST-SW/FORECAST-SW.exe` | 13,336,924 | `06A42BD61D8246C270D970520A71FA64FADBDC4985C974E56302B17C308D988D` |
+| `dist/FORECAST-SW-Equation-Library-Manager.exe` | 47,896,748 | `E314298F4D3158EA99AC6C279C477F499DFC9BD992AB351255BFC8CC61DC5D58` |
+| `installer_output/FORECAST-SW_Setup_1.1.exe` | 150,776,570 | `BA6CBA8ADF5AD1113B8AD07747308AE4375742F9FED57C641CEE48B13561E083` |
 
 The executables and the installer are local build outputs and are not tracked in
 Git; the installer is distributed as an asset of the GitHub Release named above,
